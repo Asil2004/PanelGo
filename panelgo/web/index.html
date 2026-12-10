@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uz" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06080b">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PanelGo</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<!-- Musiqa kartochkasi shabloni: bosh sahifa va Musiqa sahifasida ishlatiladi -->
+<template id="tpl-media">
+  <div class="media-top">
+    <div class="art" data-m="art"><span>♪</span></div>
+    <div class="meta">
+      <div class="app" data-m="app">Musiqa</div>
+      <div class="title" data-m="title">Hech narsa ijro etilmayapti</div>
+      <div class="artist" data-m="artist"></div>
+    </div>
+  </div>
+  <div class="bar"><div class="fill" data-m="fill"></div></div>
+  <div class="times"><span data-m="pos">0:00</span><span data-m="dur">0:00</span></div>
+  <div class="controls">
+    <button class="ctl" data-media="prev" aria-label="Oldingi">⏮</button>
+    <button class="ctl play" data-m="play" data-media="toggle" aria-label="Ijro / pauza">▶</button>
+    <button class="ctl" data-media="next" aria-label="Keyingi">⏭</button>
+    <span class="vol">
+      <button class="ctl small" data-vol="down" aria-label="Ovozni pasaytirish">−</button>
+      <span class="vol-ico">🔈</span>
+      <button class="ctl small" data-vol="up" aria-label="Ovozni ko'tarish">+</button>
+    </span>
+  </div>
+</template>
+
+<main class="pager" id="pager">
+  <!-- 1. Bosh sahifa -->
+  <section class="page grid" data-page="home" aria-label="Bosh sahifa">
+    <div class="hero" style="grid-area:1/1/5/7">
+      <div class="statusline">
+        <span class="dot conn"></span>
+        <span data-s="host">PanelGo</span>
+        <span class="sep">·</span><span>Wi-Fi</span>
+        <span id="pc-bat-wrap" hidden><span class="sep">·</span><span id="pc-bat"></span></span>
+        <span id="quota-wrap" hidden><span class="sep">·</span><span id="quota-line"></span></span>
+        <span id="unread-wrap" hidden><span class="sep">·</span><span id="unread-line"></span></span>
+      </div>
+      <div class="clock"><span class="hm" data-c="hm">--:--</span><span class="sec" data-c="sec">--</span></div>
+      <div class="date" data-c="date"></div>
+      <div class="weather" id="weather" hidden>
+        <span class="wicon" id="wicon"></span>
+        <span class="wtemp" id="wtemp"></span>
+        <span class="wtext"><b id="wdesc"></b><small id="wsub"></small></span>
+      </div>
+    </div>
+    <div class="card media" data-media-card style="grid-area:1/7/5/13"></div>
+    <div class="card tile" style="grid-area:5/1/7/4"><div class="lbl" style="color:var(--c-cpu)">CPU</div><div class="val"><b id="t-cpu">–</b><small>%</small></div><div class="sub" id="t-cpu-sub"></div><canvas class="spark" id="s-cpu"></canvas></div>
+    <div class="card tile" style="grid-area:5/4/7/7"><div class="lbl" style="color:var(--c-gpu)">GPU</div><div class="val"><b id="t-gpu">–</b><small>%</small></div><div class="sub" id="t-gpu-sub"></div><canvas class="spark" id="s-gpu"></canvas></div>
+    <div class="card tile" style="grid-area:5/7/7/10"><div class="lbl" style="color:var(--c-ram)">RAM</div><div class="val"><b id="t-ram">–</b><small>%</small></div><div class="sub" id="t-ram-sub"></div><canvas class="spark" id="s-ram"></canvas></div>
+    <div class="card tile" style="grid-area:5/10/7/13"><div class="lbl" style="color:var(--c-net)">TARMOQ</div><div class="val"><b id="t-net">–</b><small id="t-net-u">KB/s</small></div><div class="sub" id="t-net-sub"></div><canvas class="spark" id="s-net"></canvas></div>
+  </section>
+
+  <!-- 2. AI limitlari -->
+  <section class="page grid" data-page="ai" aria-label="AI limitlari">
+    <div class="card pad" style="grid-area:1/1/7/13">
+      <div class="w-head"><span class="w-title">AI limitlari</span><span class="w-note" id="q-note"></span></div>
+      <div class="quotas" id="quotas"><p class="empty-s">Ma'lumot yuklanmoqda…</p></div>
+    </div>
+  </section>
+
+  <!-- 3. Ish -->
+  <section class="page grid" data-page="work" aria-label="Ish">
+    <div class="card pad" style="grid-area:1/1/7/8">
+      <div class="w-head"><span class="w-title">AI sessiyalari</span><span class="w-note" id="sess-note"></span></div>
+      <ul class="rows" id="sessions"></ul>
+    </div>
+    <div class="card pad" style="grid-area:1/8/7/13">
+      <div class="w-head"><span class="w-title">GitHub</span><span class="w-note" data-gh="user"></span></div>
+      <ul class="rows" data-gh="activity"></ul>
+    </div>
+  </section>
+
+  <!-- 4. GitHub -->
+  <section class="page grid" data-page="github" aria-label="GitHub">
+    <div class="card pad" style="grid-area:1/1/7/8">
+      <div class="w-head"><span class="w-title">GitHub bildirishnomalari</span><span class="w-note" data-gh="user"></span></div>
+      <ul class="rows" id="gh-notes"></ul>
+    </div>
+    <div class="card pad" style="grid-area:1/8/7/13">
+      <div class="w-head"><span class="w-title">⭐ Yulduzlar</span></div>
+      <ul class="rows" id="gh-stars"></ul>
+    </div>
+  </section>
+
+  <!-- 5. Tizim -->
+  <section class="page grid" data-page="system" aria-label="Tizim">
+    <div class="card chart" style="grid-area:1/1/4/7"><div class="w-head"><span class="lbl" style="color:var(--c-cpu)">CPU</span><b id="c-cpu">–</b></div><canvas id="ch-cpu"></canvas></div>
+    <div class="card chart" style="grid-area:1/7/4/13"><div class="w-head"><span class="lbl" style="color:var(--c-gpu)">GPU</span><b id="c-gpu">–</b></div><canvas id="ch-gpu"></canvas></div>
+    <div class="card pad" style="grid-area:4/1/7/7"><div class="w-head"><span class="w-title">Xotira va disklar</span></div><div class="meters" id="meters"></div></div>
+    <div class="card chart" style="grid-area:4/7/7/13"><div class="w-head"><span class="lbl" style="color:var(--c-net)">TARMOQ</span><b id="c-net">–</b></div><canvas id="ch-net"></canvas></div>
+  </section>
+
+  <!-- 6. Jarayonlar -->
+  <section class="page grid" data-page="procs" aria-label="Jarayonlar">
+    <div class="card pad" style="grid-area:1/1/7/13">
+      <div class="w-head"><span class="w-title">Jarayonlar</span><span class="w-note">CPU bo'yicha</span></div>
+      <table class="procs"><thead><tr><th>Dastur</th><th>CPU</th><th>Xotira</th><th></th></tr></thead><tbody id="procs"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 7. Tezkor tugmalar -->
+  <section class="page grid" data-page="deck" aria-label="Tezkor tugmalar">
+    <div class="deck" id="deck" style="grid-area:1/1/7/13"></div>
+  </section>
+
+  <!-- 8. Musiqa -->
+  <section class="page grid" data-page="music" aria-label="Musiqa">
+    <div class="card media big" data-media-card style="grid-area:1/1/7/9"></div>
+    <div class="card mini-clock" style="grid-area:1/9/3/13"><span data-c="hm">--:--</span><small data-c="date"></small></div>
+    <div class="card pad" style="grid-area:3/9/7/13"><div class="w-head"><span class="w-title">Haftalik ob-havo</span></div><ul class="daily" id="daily"></ul></div>
+  </section>
+
+  <!-- 9. Fokus -->
+  <section class="page grid" data-page="focus" aria-label="Fokus">
+    <div class="card pomo" style="grid-area:1/1/7/6">
+      <div class="w-head"><span class="w-title" id="pomo-phase">Ish vaqti</span><span class="w-note" id="pomo-count"></span></div>
+      <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" id="pomo-ring"/></svg>
+      <div class="pomo-time" id="pomo-time">25:00</div>
+      <div class="pomo-btns"><button class="pill" id="pomo-go">Boshlash</button><button class="pill" id="pomo-reset">Qayta</button></div>
+    </div>
+    <div class="card pad note-w" style="grid-area:1/6/5/13">
+      <div class="w-head"><span class="w-title">Bugun</span><span class="w-note">telefonda saqlanadi</span></div>
+      <textarea id="note" spellcheck="false" placeholder="Bugungi rejalar…"></textarea>
+    </div>
+    <div class="card mini-clock" style="grid-area:5/6/7/13"><span data-c="hm">--:--</span><small data-c="date"></small></div>
+  </section>
+
+  <!-- 10. Dunyo -->
+  <section class="page grid" data-page="world" aria-label="Dunyo">
+    <div class="worldclocks" id="worldclocks" style="grid-area:1/1/3/13"></div>
+    <div class="card pad" style="grid-area:3/1/7/9"><div class="w-head"><span class="w-title">Soatlik ob-havo</span><span class="w-note" id="hourly-note"></span></div><div class="hourly" id="hourly"></div></div>
+    <div class="card pad" style="grid-area:3/9/7/13"><div class="w-head"><span class="w-title" id="cal-title"></span></div><div class="cal" id="cal"></div></div>
+  </section>
+
+  <!-- 11. Bildirishnomalar -->
+  <section class="page notes" data-page="notes" aria-label="Bildirishnomalar">
+    <div class="page-head">
+      <h1>Bildirishnomalar <span id="notes-count"></span></h1>
+      <button class="pill" id="clear">Tozalash</button>
+    </div>
+    <ul class="note-grid" id="list"></ul>
+    <p class="empty" id="empty">Hozircha bildirishnoma yo'q<br><small>Kompyuterda chiqqan har bir xabar shu yerda ko'rinadi</small></p>
+  </section>
+
+  <!-- 12. Ekran -->
+  <section class="page screen" data-page="screen" aria-label="Ekran">
+    <div class="stage" id="stage">
+      <img id="frame" alt="" hidden draggable="false">
+      <p class="stage-msg" id="stage-msg">Ekran ulanmoqda…</p>
+    </div>
+    <div class="tools" id="tools">
+      <div class="seg" role="radiogroup" aria-label="Rejim">
+        <button class="on" data-mode="mirror" role="radio" aria-checked="true">Nusxa</button>
+        <button data-mode="extend" role="radio" aria-checked="false">Kengaytma</button>
+      </div>
+      <button id="kbd" aria-label="Klaviatura">⌨</button>
+      <button id="rclick" aria-label="Keyingi bosish o'ng tugma bo'ladi">O'ng tugma</button>
+      <select id="q" aria-label="Sifat">
+        <option value="960,50,10">Tez</option>
+        <option value="1280,60,12" selected>O'rtacha</option>
+        <option value="1600,75,15">Aniq</option>
+      </select>
+      <button id="hide" aria-label="Asboblarni yashirish">▾</button>
+    </div>
+    <button id="show" class="show-tools" hidden aria-label="Asboblarni ko'rsatish">▴</button>
+    <input id="typer" class="typer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Kompyuterga yozish">
+  </section>
+</main>
+
+<nav class="dots" id="dots" aria-label="Sahifalar"></nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="confirm" class="confirm" hidden><div class="card"><p id="confirm-text"></p><div><button class="pill" id="confirm-no">Yo'q</button><button class="pill danger" id="confirm-yes">Ha</button></div></div></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+﻿aiohttp>=3.9
+mss>=9
+pillow>=10
+psutil>=5.9
+winrt-Windows.Media.Control>=2
+winrt-Windows.Foundation>=2
+winrt-Windows.Storage.Streams>=2

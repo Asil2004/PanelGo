@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+config.json
+link.txt
+panelgo.log
+phonebox-setup.ps1
