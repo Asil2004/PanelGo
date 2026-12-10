@@ -3,7 +3,6 @@ __pycache__/
 config.json
 link.txt
 panelgo.log
-phonebox-setup.ps1
 build/
 dist/
 android/panelgo.keystore

@@ -36,7 +36,7 @@ button { cursor: pointer; }
   flex: 0 0 100vw; height: 100vh; scroll-snap-align: start; scroll-snap-stop: always;
   position: relative; padding: 4vh 2.6vw 9vh;
 }
-/* PhoneBox kabi 12x6 to'r */
+/* 12x6 to'r */
 .grid { display: grid; gap: var(--gap); grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); }
 
 .card {
