@@ -51,6 +51,28 @@ Windows'ga kirganda fonda o'zi ishga tushishi uchun:
 .\scripts\autostart.ps1 on
 ```
 
+## Android ilova (APK)
+
+Chrome o'rniga PanelGo ilovasini o'rnatsa bo'ladi (Android 7.0+). U doim to'liq ekran va yotiq holatda ishlaydi, ekranni o'chirmaydi va telefon yoqilganda o'zi ochiladi. Kompyuterning IP manzili o'zgarsa, ilova uni Wi-Fi tarmog'idan o'zi qidirib topadi. Ilova faqat uydagi tarmoq manzillarini (10.x, 172.16–31.x, 192.168.x) ochadi.
+
+Yig'ish uchun JDK va Android SDK (build-tools, platforms) kerak, Gradle kerak emas:
+
+```powershell
+.\scripts\build-apk.ps1
+```
+
+Natija `dist\PanelGo.apk` faylida bo'ladi. Birinchi yig'ishda `android\panelgo.keystore` imzolash kaliti yaratiladi. Uni saqlab qo'ying: keyingi yangilanishlar shu kalit bilan imzolanmasa, telefon ularni o'rnatmaydi. Telefonga o'rnatish:
+
+```powershell
+adb install -r dist\PanelGo.apk
+```
+
+Birinchi ochilganda ilova `link.txt` faylidagi manzilni so'raydi. Uni USB orqali avtomatik ham berish mumkin:
+
+```powershell
+adb shell am start -n uz.panelgo.app/.MainActivity --es url "<link.txt dagi manzil>"
+```
+
 ## Telefonda boshqarish (Ekran oynasi)
 
 | Harakat | Natija |

@@ -185,6 +185,8 @@ class Hub:
 async def auth(request: web.Request, handler):
     token = request.app["cfg"]["token"]
     given = request.query.get("k") or request.cookies.get("pg") or request.headers.get("X-PanelGo-Key")
+    if request.path == "/pg-ping":  # telefon ilovasi kompyuterni tarmoqdan topishi uchun; hech narsa oshkor qilmaydi
+        return web.Response(text="PanelGo", headers={"Access-Control-Allow-Origin": "*"})
     if request.path.startswith(("/static/", "/manifest.json", "/sw.js")) or given == token:
         resp = await handler(request)
         if request.path.startswith("/static/") and isinstance(resp, web.StreamResponse) and not resp.prepared:
@@ -381,6 +383,7 @@ def make_app(cfg: dict) -> web.Application:
     app["cfg"] = cfg
     app["hub"] = Hub(cfg)
     app.router.add_get("/", index)
+    app.router.add_get("/pg-ping", lambda r: web.Response(text="PanelGo"))
     app.router.add_get("/api/info", api_info)
     app.router.add_get("/api/notifications", api_notifications)
     app.router.add_post("/api/notify", api_notify)
