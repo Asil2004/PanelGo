@@ -279,3 +279,4 @@ body.on-screen .dots { background: rgba(10, 12, 16, .75); backdrop-filter: blur(
   .hm { font-size: 17vw; }
   .note-grid, .quotas { grid-template-columns: 1fr; }
 }
+.lim-err { font-size: 12px; color: #f5b14c; margin: -2px 0 8px; }

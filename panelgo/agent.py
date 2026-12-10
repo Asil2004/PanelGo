@@ -16,7 +16,7 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
-from . import display_mode, extras, screen, system
+from . import display_mode, extras, quotas, screen, system
 from .notifications import NotificationWatcher
 
 ROOT = Path(__file__).resolve().parent
@@ -30,8 +30,6 @@ DEFAULT_CONFIG = {
     "notify_poll_seconds": 1.5,
     "screen": {"fps": 12, "max_width": 1280, "quality": 60},
     "weather": {"lat": 40.097, "lon": 65.386, "name": "Navoiy"},
-    # Claude/Antigravity limitlari shu kompyuterdagi PhoneBox agentidan olinadi
-    "quotas_url": "http://127.0.0.1:8765/api/quotas",
     "github_user": "",
     "worldclocks": [["Toshkent", "Asia/Tashkent"], ["Moskva", "Europe/Moscow"], ["Istanbul", "Europe/Istanbul"],
                     ["London", "Europe/London"], ["Nyu-York", "America/New_York"], ["Tokio", "Asia/Tokyo"]],
@@ -77,6 +75,7 @@ class Hub:
         self.stats = system.Stats()
         self.media = system.Media()
         self.procs = extras.Procs()
+        self.quotas = quotas.Quotas()
         self.shortcuts = cfg.get("shortcuts") or extras.DEFAULT_SHORTCUTS
         self.thumb = None
         self.state = {"host": socket.gethostname(), "stats": None, "media": None, "weather": None,
@@ -114,7 +113,7 @@ class Hub:
                         due["weather"] = now + (every["weather"] if res else 60)
                     if now >= due["quotas"]:
                         due["quotas"] = now + every["quotas"]
-                        self.state["quotas"] = await extras.quotas(http, self.cfg["quotas_url"])
+                        self.state["quotas"] = await self.quotas.read(http)
                     if now >= due["github"]:
                         due["github"] = now + every["github"]
                         res = await asyncio.to_thread(extras.github, self.cfg.get("github_user"))

@@ -137,26 +137,6 @@ def sessions(limit: int = 8) -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------- AI limitlari
-async def quotas(http, url: str) -> list[dict] | None:
-    """Claude va Antigravity limitlari kompyuterdagi PhoneBox agentidan olinadi (u shu ma'lumotni o'qiy oladi)."""
-    try:
-        async with http.get(url, timeout=8) as r:
-            d = await r.json()
-    except Exception as exc:
-        log.debug("quotas: %s", exc)
-        return None
-    out = []
-    for p in d.get("providers", []):
-        if not p.get("limits"):
-            continue
-        out.append({"name": p.get("name"), "plan": p.get("plan"),
-                    "limits": [{"label": l["label"], "pct": round(l.get("percent") or 0),
-                                "resets": (l.get("resetsAt") or 0) / 1000 or None,
-                                "level": l.get("severity", "normal")} for l in p["limits"]]})
-    return out
-
-
 # ---------------------------------------------------------------- GitHub (gh CLI orqali)
 GH = shutil.which("gh") or os.path.expandvars(r"%ProgramFiles%\GitHub CLI\gh.exe")
 

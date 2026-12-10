@@ -11,8 +11,17 @@ PanelGo eski Android telefonni kompyuter yonidagi panelga aylantiradi. Telefon y
 - **Ikkinchi ekran.** Ikki rejimi bor:
   - **Nusxa:** asosiy ekranni telefonda ko'rsatadi va telefondan boshqarish mumkin.
   - **Kengaytma:** telefon alohida virtual monitorga aylanadi va ish stoli unga cho'ziladi.
+- **AI limitlari.** Claude va Antigravity'ning 5 soatlik va haftalik limitlari (pastda batafsil).
+- **Boshqa sahifalar:** AI sessiyalari va GitHub, tizim grafiklari, jarayonlar, tezkor tugmalar, musiqa, fokus (pomodoro va eslatma), dunyo soatlari va ob-havo.
 
-Telefonga ilova o'rnatilmaydi. Hammasi Chrome'dagi oddiy sahifada ishlaydi. Ma'lumot faqat uydagi Wi-Fi ichida yuradi va internetga chiqmaydi.
+Telefonda sahifa Chrome'da yoki PanelGo Android ilovasida ochiladi (pastda). Telefon bilan kompyuter orasidagi ma'lumot faqat uydagi Wi-Fi ichida yuradi.
+
+## AI limitlari qayerdan olinadi
+
+Ikkalasi ham faqat shu kompyuterdagi manbalardan o'qiladi, alohida dastur kerak emas.
+
+- **Claude.** Claude Code kirish kalitini `~/.claude/.credentials.json` faylida saqlaydi. PanelGo bu faylni faqat o'qiydi va shu kalit bilan Anthropic'ning foydalanish manzilidan limitlarni so'raydi, 5 daqiqada bir martadan ko'p emas. Kalit jurnalga yozilmaydi va telefonga yuborilmaydi. PanelGo kalitni o'zi yangilamaydi: muddati o'tsa, kartada shu yoziladi va terminalda `claude` ishga tushirilgach o'zi tiklanadi. Claude Code desktop ilovasi bu faylni yangilamaydi. Bu manzil Anthropic tomonidan hujjatlashtirilmagan, shuning uchun kelajakda o'zgarishi mumkin.
+- **Antigravity.** Antigravity'ning ichki serveri `~/.gemini/antigravity/daemon/hub_*.json` faylida o'z porti va ichki kalitini e'lon qiladi. PanelGo shu serverdan (`127.0.0.1`) limitlarni so'raydi. Antigravity yopiq bo'lsa, oxirgi ma'lum qiymat ko'rsatiladi.
 
 ## O'rnatish (Windows 10/11)
 
@@ -108,4 +117,6 @@ Invoke-RestMethod -Method Post http://127.0.0.1:8800/api/notify -ContentType 'ap
 - `panelgo/screen.py` ekranni `mss` bilan oladi, JPEG qiladi va WebSocket orqali yuboradi. Telefondan kelgan teginishlarni `SendInput` orqali sichqoncha va klaviaturaga aylantiradi.
 - `panelgo/system.py` tizim yuklamasini (`psutil`), Windows media boshqaruvini (`winrt`) va ob-havoni o'qiydi.
 - `panelgo/display_mode.py` virtual monitor o'lchamini telefonga moslaydi.
+- `panelgo/quotas.py` Claude va Antigravity limitlarini o'qiydi.
+- `panelgo/extras.py` GPU, disklar, jarayonlar, Claude Code sessiyalari, GitHub (`gh` CLI) va tezkor tugmalar.
 - `panelgo/web/` telefon uchun sahifa.

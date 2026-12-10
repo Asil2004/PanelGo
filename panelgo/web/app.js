@@ -247,13 +247,13 @@ const LIM_UZ = (l) => l.replace('5-hour session', '5 soatlik').replace('5-hour',
 function renderQuotas(qs) {
   // bosh sahifadagi holat qatorida Claude 5 soatlik limit
   const claude = qs && qs.find((p) => p.name === 'Claude');
-  $('quota-wrap').hidden = !claude;
-  if (claude) $('quota-line').textContent = `Claude ${claude.limits[0].pct}%`;
+  $('quota-wrap').hidden = !(claude && claude.limits.length);
+  if (claude && claude.limits.length) $('quota-line').textContent = `Claude ${claude.limits[0].pct}%`;
   if (!visible('ai')) return;
   const box = $('quotas');
   box.textContent = '';
   if (!qs) {
-    box.append(el('p', 'empty-s', "Limitlarni olib bo'lmadi. Ular kompyuterdagi PhoneBox agentidan o'qiladi: u ishlab turganini tekshiring."));
+    box.append(el('p', 'empty-s', "Limitlar topilmadi. Claude uchun shu kompyuterda Claude Code'ga, Antigravity uchun Antigravity'ga kirilgan bo'lishi kerak."));
     return;
   }
   const now = Date.now() / 1000;
@@ -262,6 +262,7 @@ function renderQuotas(qs) {
     const name = el('div', 'prov-name', p.name);
     if (p.plan && p.plan !== p.name) name.append(el('small', null, p.plan));
     card.append(name);
+    if (p.error) card.append(el('div', 'lim-err', p.error));
     for (const l of p.limits) {
       const row = el('div', 'lim' + (l.level === 'critical' || l.pct >= 90 ? ' crit' : l.pct >= 70 ? ' warn' : ''));
       const top = el('div', 'lim-top');
@@ -276,7 +277,7 @@ function renderQuotas(qs) {
     }
     box.append(card);
   }
-  $('q-note').textContent = 'har daqiqada yangilanadi';
+  $('q-note').textContent = 'shu kompyuterdan o\'qiladi';
 }
 
 // --- AI sessiyalari
