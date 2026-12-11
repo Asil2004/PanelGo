@@ -1,122 +1,116 @@
-# PanelGo
+<p align="center">
+  <img src="docs/banner.png" alt="PanelGo: an old Android phone as a live control panel for a Windows PC" width="100%">
+</p>
 
-PanelGo eski Android telefonni kompyuter yonidagi panelga aylantiradi. Telefon yotiq holatda, to'liq ekranda ishlaydi. Sahifalar barmoq bilan suriladi yoki pastdagi nuqtalar bilan almashtiriladi:
+<p align="center">
+  <a href="https://github.com/Asil2004/PanelGo/releases/latest"><img alt="Download APK" src="https://img.shields.io/github/v/release/Asil2004/PanelGo?label=Android%20APK&color=3ddc97"></a>
+  <img alt="Windows 10/11" src="https://img.shields.io/badge/PC-Windows%2010%20%2F%2011-0078d4">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776ab">
+  <img alt="Android 7+" src="https://img.shields.io/badge/phone-Android%207%2B-34a853">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+</p>
 
-- **Bosh sahifa.** Unda quyidagilar bor:
-  - katta soat va sana;
-  - ob-havo (Open-Meteo; joyi `config.json`dagi `weather` bo'limida);
-  - kompyuterda ijro etilayotgan musiqa: muqova, o'tkazish va ovoz;
-  - CPU, RAM, disk va tarmoq grafiklari.
-- **Bildirishnomalar.** Windows'da chiqqan har bir xabar (Telegram, Claude, Antigravity va boshqalar) telefonda darhol ko'rinadi. Telefon titraydi.
-- **Ikkinchi ekran.** Ikki rejimi bor:
-  - **Nusxa:** asosiy ekranni telefonda ko'rsatadi va telefondan boshqarish mumkin.
-  - **Kengaytma:** telefon alohida virtual monitorga aylanadi va ish stoli unga cho'ziladi.
-- **AI limitlari.** Claude va Antigravity'ning 5 soatlik va haftalik limitlari (pastda batafsil).
-- **Boshqa sahifalar:** AI sessiyalari va GitHub, tizim grafiklari, jarayonlar, tezkor tugmalar, musiqa, fokus (pomodoro va eslatma), dunyo soatlari va ob-havo.
+<p align="center"><b>English</b> · <a href="README.uz.md">O'zbekcha</a></p>
 
-Telefonda sahifa Chrome'da yoki PanelGo Android ilovasida ochiladi (pastda). Telefon bilan kompyuter orasidagi ma'lumot faqat uydagi Wi-Fi ichida yuradi.
+**PanelGo** turns the old Android phone in your drawer into a live, always-on panel next to your Windows PC. Swipe between 12 pages: a big clock with weather, now-playing media with controls, CPU/GPU/RAM/network graphs, your Windows notifications as they arrive, a touch-controlled second screen, one-tap shortcuts, AI usage limits, a pomodoro timer, world clocks and more.
 
-## AI limitlari qayerdan olinadi
+Everything stays on your Wi-Fi. No cloud account, no app store, no tracking.
 
-Ikkalasi ham faqat shu kompyuterdagi manbalardan o'qiladi, alohida dastur kerak emas.
+> The interface is currently in Uzbek. English and other languages are welcome contributions.
 
-- **Claude.** Claude Code kirish kalitini `~/.claude/.credentials.json` faylida saqlaydi. PanelGo bu faylni faqat o'qiydi va shu kalit bilan Anthropic'ning foydalanish manzilidan limitlarni so'raydi, 5 daqiqada bir martadan ko'p emas. Kalit jurnalga yozilmaydi va telefonga yuborilmaydi. PanelGo kalitni o'zi yangilamaydi: muddati o'tsa, kartada shu yoziladi va terminalda `claude` ishga tushirilgach o'zi tiklanadi. Claude Code desktop ilovasi bu faylni yangilamaydi. Bu manzil Anthropic tomonidan hujjatlashtirilmagan, shuning uchun kelajakda o'zgarishi mumkin.
-- **Antigravity.** Antigravity'ning ichki serveri `~/.gemini/antigravity/daemon/hub_*.json` faylida o'z porti va ichki kalitini e'lon qiladi. PanelGo shu serverdan (`127.0.0.1`) limitlarni so'raydi. Antigravity yopiq bo'lsa, oxirgi ma'lum qiymat ko'rsatiladi.
+## Screenshots
 
-## O'rnatish (Windows 10/11)
+| Home | System |
+|---|---|
+| ![Home: clock, weather, media, CPU/GPU/RAM/network](docs/screenshots/home.png) | ![System: CPU, GPU, memory, disks and network graphs](docs/screenshots/system.png) |
+| **Shortcuts** | **AI usage limits** |
+| ![Shortcut deck: apps, media keys, lock, sleep](docs/screenshots/deck.png) | ![Claude and Antigravity usage limits](docs/screenshots/ai.png) |
+| **World** | **Focus** |
+| ![World clocks, hourly forecast, calendar](docs/screenshots/world.png) | ![Pomodoro timer and notes](docs/screenshots/focus.png) |
+
+## Features
+
+- **Live notifications.** Every Windows toast (Telegram, Outlook, Claude and so on) appears on the phone instantly, with vibration.
+- **Second screen**, in two modes:
+  - **Mirror:** see your main display and control it by touch.
+  - **Extend:** the phone becomes a real extra monitor through a virtual display driver.
+- **System at a glance.** CPU, GPU (NVIDIA), RAM, disks, network graphs and the top processes.
+- **Media.** Album art, progress, play/pause, next/previous and volume for whatever is playing in Windows.
+- **Shortcut deck.** Launch apps, take a screenshot, mute, lock or sleep the PC. Commands are defined on the PC; the phone only sends an id.
+- **AI usage limits.** Claude (from your Claude Code sign-in) and Antigravity, read locally.
+- **Developer page.** Active Claude Code sessions, GitHub notifications, open PRs and your top repositories.
+- **Extras.** 7-day and hourly weather, world clocks, calendar, pomodoro timer and a quick note.
+- **Android app.** Fullscreen and landscape, keeps the screen on, starts with the phone, and finds your PC on the network by itself.
+
+## How it works
+
+```
+Windows PC                                       Android phone (same Wi-Fi)
+┌───────────────────────────┐   HTTP + WebSocket  ┌──────────────────────┐
+│ PanelGo agent (Python)    │ ◄─────────────────► │ PanelGo app (WebView) │
+│ · notifications database  │   token-protected   │ or any browser        │
+│ · screen capture + input  │                     └──────────────────────┘
+│ · psutil, media, weather  │
+└───────────────────────────┘
+```
+
+A small Python agent ([aiohttp](https://docs.aiohttp.org/)) serves the panel and streams data over WebSockets. It watches the Windows notification database read-only, captures the screen with `mss`, injects touches with `SendInput`, and reads media sessions through WinRT.
+
+## Quick start
+
+**On the PC** (Windows 10/11, Python 3.11+):
 
 ```powershell
+git clone https://github.com/Asil2004/PanelGo.git
+cd PanelGo
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-New-NetFirewallRule -DisplayName 'PanelGo (Private)' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8800 -Profile Private
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\python -m panelgo.agent
 ```
 
-Wi-Fi tarmog'i **Private** bo'lishi kerak: Sozlamalar → Tarmoq → Wi-Fi → tarmoq nomi → "Private network".
-
-### Kengaytma rejimi uchun virtual monitor
-
-[Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) ishlatiladi. U MIT litsenziyali va SignPath imzoli. Drayver `drivers\vdd` papkasida turibdi. O'rnatish uchun:
-
-```powershell
-.\scripts\virtual-display.ps1 install
-```
-
-Kengaytma rejimi tanlanganda PanelGo ikki ishni o'zi qiladi:
-
-- monitor o'chiq bo'lsa, ekranni "Kengaytirish" rejimiga o'tkazadi;
-- o'lchamni telefonga moslaydi.
-
-## Ishga tushirish
-
-```powershell
-.\.venv\Scripts\python.exe -m panelgo.agent
-```
-
-Konsolda `http://<IP>:8800/?k=<kalit>` ko'rinishidagi manzil chiqadi, u `link.txt` faylida ham saqlanadi. Shu manzilni telefonda Chrome'da oching. Kalit bir marta kiritiladi va keyin eslab qolinadi. Chrome menyusidagi "Bosh ekranga qo'shish" orqali sahifani ilovadek ochish mumkin.
-
-Windows'ga kirganda fonda o'zi ishga tushishi uchun:
+The agent prints a link like `http://192.168.1.20:8800/?k=…` and saves it to `link.txt`. To start PanelGo with Windows:
 
 ```powershell
 .\scripts\autostart.ps1 on
 ```
 
-## Android ilova (APK)
+Allow TCP port 8800 on your private network in Windows Firewall if the phone can't connect.
 
-Chrome o'rniga PanelGo ilovasini o'rnatsa bo'ladi (Android 7.0+). U doim to'liq ekran va yotiq holatda ishlaydi, ekranni o'chirmaydi va telefon yoqilganda o'zi ochiladi. Kompyuterning IP manzili o'zgarsa, ilova uni Wi-Fi tarmog'idan o'zi qidirib topadi. Ilova faqat uydagi tarmoq manzillarini (10.x, 172.16–31.x, 192.168.x) ochadi.
+**On the phone**, use one of these:
 
-Yig'ish uchun JDK va Android SDK (build-tools, platforms) kerak, Gradle kerak emas:
+- **App:** install `PanelGo.apk` from [Releases](https://github.com/Asil2004/PanelGo/releases/latest) and enter the link from `link.txt` once.
+- **Browser:** open the link in Chrome.
 
-```powershell
-.\scripts\build-apk.ps1
-```
+For the extended-display mode, see [virtual monitor setup](README.uz.md#kengaytma-rejimi-uchun-virtual-monitor).
 
-Natija `dist\PanelGo.apk` faylida bo'ladi. Birinchi yig'ishda `android\panelgo.keystore` imzolash kaliti yaratiladi. Uni saqlab qo'ying: keyingi yangilanishlar shu kalit bilan imzolanmasa, telefon ularni o'rnatmaydi. Telefonga o'rnatish:
+## Privacy and security
 
-```powershell
-adb install -r dist\PanelGo.apk
-```
+- The panel works only on your local network. Every request needs a random key that lives only on your PC and phone.
+- Notification text, screen frames and stats never leave your Wi-Fi.
+- **AI limits:**
+  - **Claude:** PanelGo reads Claude Code's sign-in file (`~/.claude/.credentials.json`) read-only, and asks Anthropic's usage endpoint at most once every 5 minutes. The token is never logged, refreshed or sent to the phone. This endpoint is undocumented and may change.
+  - **Antigravity:** read from the IDE's local server on `127.0.0.1`.
+- The Android app opens only private network addresses (10.x, 172.16–31.x, 192.168.x).
 
-Birinchi ochilganda ilova `link.txt` faylidagi manzilni so'raydi. Uni USB orqali avtomatik ham berish mumkin:
+## Building the Android app
 
-```powershell
-adb shell am start -n uz.panelgo.app/.MainActivity --es url "<link.txt dagi manzil>"
-```
-
-## Telefonda boshqarish (Ekran oynasi)
-
-| Harakat | Natija |
-|---|---|
-| Bir marta tegish | Chap tugma bilan bosish |
-| Uzoq bosish | O'ng tugma |
-| Sudrash | Belgilash yoki oynani surish |
-| Ikki barmoq bilan yuqori/pastga | Aylantirish (scroll) |
-| ⌨️ tugmasi | Telefon klaviaturasi orqali yozish |
-
-Sifat tanlovi: **Tez** (960px), **O'rtacha** (1280px), **Aniq** (1600px).
-
-## Boshqa dasturlardan xabar yuborish
-
-Shu kompyuterdagi skriptlar kalitsiz yubora oladi:
+The APK builds without Gradle, using only the JDK and Android SDK build-tools:
 
 ```powershell
-Invoke-RestMethod -Method Post http://127.0.0.1:8800/api/notify -ContentType 'application/json' -Body '{"app":"Build","title":"Tayyor","text":"Loyiha yig''ildi"}'
+.\scripts\build-apk.ps1   # -> dist\PanelGo.apk
 ```
 
-## Sozlamalar (`config.json`)
+## Contributing
 
-| Kalit | Ma'nosi |
-|---|---|
-| `port` | Server porti (8800) |
-| `token` | Kirish kaliti. O'chirib qo'ysangiz, yangisi yaratiladi |
-| `ignore_apps` | Ko'rsatilmaydigan ilovalar, masalan `["Snipping Tool"]` |
-| `screen.fps`, `screen.max_width`, `screen.quality` | Boshlang'ich ekran sozlamalari |
+Issues and pull requests are welcome. Good first contributions:
 
-## Qanday ishlaydi
+- an English translation of the UI;
+- AMD/Intel GPU support;
+- more shortcut presets;
+- macOS or Linux agents.
 
-- `panelgo/notifications.py` Windows'ning bildirishnomalar bazasini (`wpndatabase.db`) faqat o'qish rejimida kuzatadi.
-- `panelgo/screen.py` ekranni `mss` bilan oladi, JPEG qiladi va WebSocket orqali yuboradi. Telefondan kelgan teginishlarni `SendInput` orqali sichqoncha va klaviaturaga aylantiradi.
-- `panelgo/system.py` tizim yuklamasini (`psutil`), Windows media boshqaruvini (`winrt`) va ob-havoni o'qiydi.
-- `panelgo/display_mode.py` virtual monitor o'lchamini telefonga moslaydi.
-- `panelgo/quotas.py` Claude va Antigravity limitlarini o'qiydi.
-- `panelgo/extras.py` GPU, disklar, jarayonlar, Claude Code sessiyalari, GitHub (`gh` CLI) va tezkor tugmalar.
-- `panelgo/web/` telefon uchun sahifa.
+If PanelGo gave your old phone a second life, a ⭐ helps others find it.
+
+## License
+
+[MIT](LICENSE). The bundled virtual display driver in `drivers/vdd` is © its authors, under its own [MIT license](drivers/vdd/LICENSE.txt).
