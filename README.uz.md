@@ -18,6 +18,31 @@ PanelGo eski Android telefonni kompyuter yonidagi panelga aylantiradi. Telefon y
 
 Telefonda sahifa Chrome'da yoki PanelGo Android ilovasida ochiladi (pastda). Telefon bilan kompyuter orasidagi ma'lumot faqat uydagi Wi-Fi ichida yuradi.
 
+## Nega PanelGo? (PhoneBox bilan taqqoslash)
+
+Bu sohadagi eng mashhur loyiha [PhoneBox](https://github.com/ersinkoc/phonebox), u juda yaxshi loyiha. PanelGo boshqacha yo'l tutadi: telefonga kompyuter haqidagi vidjetlarni emas, **Windows kompyuterning o'zini** olib chiqadi.
+
+| | PanelGo | PhoneBox |
+|---|---|---|
+| **Windows bildirishnomalari telefonda** | ✅ Har bir Windows xabari (Telegram, Outlook, Claude…) darhol chiqadi va telefon titraydi | ❌ Faqat o'z ogohlantirishlari va webhook xabarlari |
+| **Ikkinchi ekran: nusxa va boshqarish** | ✅ Kompyuter ekranini ko'rib, barmoq bilan boshqarish | ❌ |
+| **Ikkinchi ekran: kengaytma** | ✅ Telefon virtual monitor orqali haqiqiy qo'shimcha ekranga aylanadi | ❌ |
+| **Ulanish** | ✅ Kompyuterni Wi-Fi'dan o'zi topadi, IP yoki tarmoq o'zgarsa o'zi tiklanadi | Wi-Fi sukut bo'yicha o'chiq: yoqish va QR kod bilan juftlash kerak |
+| **Hajmi** | ✅ APK 53 KB, kichik Python agent | APK 3,7 MB, agent 50–70 MB |
+| **O'zgartirish osonligi** | ✅ Oddiy Python va HTML/JS, bitta odam to'liq tushuna oladi | Katta C#/.NET va JavaScript loyihasi |
+| **Til** | ✅ O'zbekcha | Inglizcha |
+| **Tizimlar** | Faqat Windows | ✅ Windows, macOS, Linux |
+| **Vidjetlar va integratsiyalar** | 12 ta tayyor sahifa | ✅ Sahifa muharriri, o'nlab vidjetlar, Home Assistant, MQTT, OBS, printerlar, Slack, Discord, qo'shimchalar |
+| **AI xizmatlari** | Claude, Antigravity | ✅ Claude, Codex, Grok, Antigravity, Vibe; ko'p vositalar va WSL sessiyalari |
+| **Juftlash xavfsizligi** | Havoladagi tasodifiy kalit | ✅ QR kod va tekshiruv kodi |
+| **Yetuklik** | Yangi (v0.1) | ✅ Yetuk, katta jamoa |
+
+**PanelGo'ni tanlang,** agar eski telefonda Windows bildirishnomalari va barmoq bilan boshqariladigan ikkinchi ekran kerak bo'lsa, sozlashni esa iloji boricha kam qilmoqchi bo'lsangiz.
+
+**PhoneBox'ni tanlang,** agar istalgan tizimda keng sozlanadigan panel kerak bo'lsa.
+
+<sub>PhoneBox v0.11.0 va uning ochiq hujjatlari bilan taqqoslangan, 2026-yil dekabr. Xatolik bo'lsa, tuzatishlar qabul qilinadi.</sub>
+
 ## AI limitlari qayerdan olinadi
 
 Ikkalasi ham faqat shu kompyuterdagi manbalardan o'qiladi, alohida dastur kerak emas.

@@ -42,6 +42,30 @@ Everything stays on your Wi-Fi. No cloud account, no app store, no tracking.
 - **Extras.** 7-day and hourly weather, world clocks, calendar, pomodoro timer and a quick note.
 - **Android app.** Fullscreen and landscape, keeps the screen on, starts with the phone, and finds your PC on the network by itself.
 
+## Why PanelGo? (vs PhoneBox)
+
+[PhoneBox](https://github.com/ersinkoc/phonebox) is the best-known project in this space, and a great one. PanelGo takes a different angle: it puts your **Windows PC itself** on the phone, not only widgets about it.
+
+| | PanelGo | PhoneBox |
+|---|---|---|
+| **Windows notifications on the phone** | ✅ Every Windows toast (Telegram, Outlook, Claude…) appears instantly, with vibration | ❌ Only its own alerts and webhook pushes |
+| **Second screen: mirror + touch** | ✅ See the PC screen and control it by touch | ❌ |
+| **Second screen: extend** | ✅ The phone becomes a real extra monitor through a virtual display | ❌ |
+| **Connecting** | ✅ Finds the PC on your Wi-Fi by itself, and recovers when the IP or network changes | Wi-Fi is off by default; enable it, then pair with a QR code |
+| **Size** | ✅ 53 KB APK, a small Python agent | 3.7 MB APK, 50–70 MB agent download |
+| **Hackability** | ✅ Plain Python + HTML/JS that one person can read end to end | Large C#/.NET + JavaScript codebase |
+| **Platforms** | Windows only | ✅ Windows, macOS, Linux |
+| **Widgets and integrations** | 12 fixed pages | ✅ Layout editor, dozens of widgets, Home Assistant, MQTT, OBS, printers, Slack, Discord, add-ons |
+| **AI providers** | Claude, Antigravity | ✅ Claude, Codex, Grok, Antigravity, Vibe; sessions from many tools and WSL |
+| **Pairing security** | Random key in the link | ✅ QR pairing with a check code |
+| **Maturity** | New (v0.1) | ✅ Mature, large community |
+
+**Choose PanelGo** if you want your Windows notifications and a touch-controlled second screen on an old phone, with as little setup as possible.
+
+**Choose PhoneBox** if you want a richly customisable dashboard on any OS.
+
+<sub>Compared with PhoneBox v0.11.0 and its public documentation, December 2026. Corrections are welcome.</sub>
+
 ## How it works
 
 ```
