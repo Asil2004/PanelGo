@@ -621,13 +621,42 @@ $('clear').addEventListener('click', () => {
 
 setInterval(() => $$('.note-time').forEach((e) => { e.textContent = ago(+e.dataset.t); }), 30000);
 
+// Nazoratchi: Wi-Fi almashganda ulanish uzilmasdan "osilib" qolishi mumkin.
+// 25 soniya xabar kelmasa ulanishni qayta ochamiz; 45 soniya ulanib bo'lmasa sahifani qayta yuklaymiz
+// (ilovada bu kompyuterni tarmoqdan qayta qidirishga olib keladi).
+setInterval(() => {
+  const now = Date.now();
+  if (evWs && evWs.readyState === WebSocket.OPEN && now - lastMsg > 25000) {
+    if (!lostSince) lostSince = now;
+    const old = evWs;
+    evWs = null;
+    old.onclose = null;
+    try { old.close(); } catch (_) { /* allaqachon yopiq */ }
+    $$('.conn').forEach((e) => e.classList.remove('on'));
+    eventsConnect();
+  } else if (IN_APP && lostSince && now - lostSince > 45000 && navigator.onLine !== false) {
+    // faqat ilovada: Chrome'da qayta yuklash xato sahifasida to'xtab qoladi, ilova esa kompyuterni qayta qidiradi
+    location.reload();
+  }
+}, 5000);
+
 // ------------------------------------------------------------ voqealar ulanishi
 let evWs;
+const IN_APP = /; wv\)/.test(navigator.userAgent);  // PanelGo Android ilovasi (WebView)
+let lastMsg = Date.now();     // oxirgi xabar vaqti: agent har 2 soniyada holat yuboradi
+let lostSince = 0;            // ulanish qachondan beri yo'q
 function eventsConnect() {
-  evWs = new WebSocket(wsBase + '/ws');
-  evWs.onopen = () => $$('.conn').forEach((e) => e.classList.add('on'));
-  evWs.onclose = () => { $$('.conn').forEach((e) => e.classList.remove('on')); setTimeout(eventsConnect, 2000); };
-  evWs.onmessage = (e) => {
+  const ws = new WebSocket(wsBase + '/ws');
+  evWs = ws;
+  ws.onopen = () => { lastMsg = Date.now(); lostSince = 0; $$('.conn').forEach((e) => e.classList.add('on')); };
+  ws.onclose = () => {
+    if (evWs !== ws) return;  // nazoratchi almashtirgan eski ulanish
+    $$('.conn').forEach((e) => e.classList.remove('on'));
+    if (!lostSince) lostSince = Date.now();
+    setTimeout(eventsConnect, 2000);
+  };
+  ws.onmessage = (e) => {
+    lastMsg = Date.now();
     const msg = JSON.parse(e.data);
     if (msg.type === 'history') {
       items = msg.items;
